@@ -1,360 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Student Management System</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-<style>
-  :root {
-    --bg: #f4f6fb;
-    --white: #ffffff;
-    --primary: #2563eb;
-    --primary-light: #eff6ff;
-    --secondary: #7c3aed;
-    --green: #059669;
-    --green-light: #ecfdf5;
-    --red: #dc2626;
-    --red-light: #fef2f2;
-    --yellow: #d97706;
-    --yellow-light: #fffbeb;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --radius: 12px;
-    --shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; }
-
-  header {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-    color: white; padding: 20px 20px 16px;
-  }
-  header h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
-  header p { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
-
-  /* Nav Tabs */
-  .tabs { display: flex; background: white; border-bottom: 2px solid var(--border); overflow-x: auto; }
-  .tab {
-    padding: 12px 18px; font-size: 0.82rem; font-weight: 600; color: var(--muted);
-    cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -2px;
-    transition: all 0.2s;
-  }
-  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-  /* Sections */
-  .section { display: none; padding: 16px; }
-  .section.active { display: block; }
-
-  /* Stats */
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-  .stat-card {
-    background: var(--white); border-radius: var(--radius); padding: 14px;
-    box-shadow: var(--shadow); border-left: 4px solid var(--primary);
-  }
-  .stat-card.green { border-left-color: var(--green); }
-  .stat-card.purple { border-left-color: var(--secondary); }
-  .stat-card.yellow { border-left-color: var(--yellow); }
-  .stat-card .s-num { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
-  .stat-card.green .s-num { color: var(--green); }
-  .stat-card.purple .s-num { color: var(--secondary); }
-  .stat-card.yellow .s-num { color: var(--yellow); }
-  .stat-card .s-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-
-  /* Form Card */
-  .form-card {
-    background: var(--white); border-radius: var(--radius); padding: 18px;
-    box-shadow: var(--shadow); margin-bottom: 16px;
-  }
-  .form-card h2 { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 14px; }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .form-grid .full { grid-column: 1 / -1; }
-  label { font-size: 0.75rem; color: var(--muted); font-weight: 500; display: block; margin-bottom: 4px; }
-  input, select {
-    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
-    padding: 9px 11px; font-family: 'Outfit', sans-serif; font-size: 0.85rem;
-    color: var(--text); outline: none; transition: border-color 0.2s; background: white;
-  }
-  input:focus, select:focus { border-color: var(--primary); }
-  .submit-btn {
-    width: 100%; margin-top: 12px; padding: 11px;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: white; border: none; border-radius: 8px;
-    font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 700;
-    cursor: pointer;
-  }
-
-  /* Search */
-  .search-bar { position: relative; margin-bottom: 12px; }
-  .search-bar input { padding-left: 36px; }
-  .search-bar::before { content: '🔍'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; }
-
-  /* Student Cards */
-  .student-list { display: flex; flex-direction: column; gap: 10px; }
-  .student-card {
-    background: var(--white); border-radius: var(--radius); padding: 14px;
-    box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
-    animation: fadeIn 0.3s ease;
-  }
-  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-  .avatar {
-    width: 42px; height: 42px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: white; display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 1rem; flex-shrink: 0;
-  }
-  .s-info { flex: 1; min-width: 0; }
-  .s-info .s-name { font-size: 0.92rem; font-weight: 700; }
-  .s-info .s-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-  .s-right { text-align: right; flex-shrink: 0; }
-  .badge {
-    display: inline-block; padding: 3px 9px; border-radius: 20px;
-    font-size: 0.7rem; font-weight: 600;
-  }
-  .badge.pass { background: var(--green-light); color: var(--green); }
-  .badge.fail { background: var(--red-light); color: var(--red); }
-  .badge.avg { background: var(--yellow-light); color: var(--yellow); }
-  .s-right .grade-num { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-  .action-btns { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
-  .act-btn {
-    font-size: 0.7rem; padding: 3px 8px; border-radius: 5px; cursor: pointer;
-    border: 1.5px solid; font-family: 'Outfit', sans-serif; font-weight: 600;
-  }
-  .act-btn.edit { color: var(--primary); border-color: var(--primary); background: var(--primary-light); }
-  .act-btn.del { color: var(--red); border-color: var(--red); background: var(--red-light); }
-
-  /* Attendance */
-  .att-card {
-    background: var(--white); border-radius: var(--radius); padding: 14px;
-    box-shadow: var(--shadow); margin-bottom: 10px;
-  }
-  .att-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .att-name { font-size: 0.88rem; font-weight: 600; }
-  .att-pct { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
-  .att-bar-wrap { background: var(--bg); border-radius: 4px; height: 7px; overflow: hidden; }
-  .att-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
-  .att-btns { display: flex; gap: 8px; margin-top: 10px; }
-  .att-btn {
-    flex: 1; padding: 8px; border-radius: 7px; border: none;
-    font-family: 'Outfit', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-  }
-  .att-btn.present { background: var(--green-light); color: var(--green); }
-  .att-btn.absent { background: var(--red-light); color: var(--red); }
-
-  .empty { text-align: center; padding: 30px; color: var(--muted); font-size: 0.85rem; }
-</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
+  <header>
+    <h1>🎓 Student Management System</h1>
+    <p>Manage students, grades &amp; attendance</p>
+  </header>
 
-<header>
-  <h1>🎓 Student Management System</h1>
-  <p>Manage students, grades & attendance</p>
-</header>
-
-<div class="tabs">
-  <div class="tab active" onclick="showTab('dashboard')">📊 Dashboard</div>
-  <div class="tab" onclick="showTab('add')">➕ Add Student</div>
-  <div class="tab" onclick="showTab('students')">👨‍🎓 Students</div>
-  <div class="tab" onclick="showTab('attendance')">📅 Attendance</div>
-</div>
-
-<!-- Dashboard -->
-<div class="section active" id="tab-dashboard">
-  <div class="stats">
-    <div class="stat-card"><div class="s-num" id="total-students">0</div><div class="s-label">Total Students</div></div>
-    <div class="stat-card green"><div class="s-num" id="pass-count">0</div><div class="s-label">Passed</div></div>
-    <div class="stat-card purple"><div class="s-num" id="avg-marks">0%</div><div class="s-label">Avg Marks</div></div>
-    <div class="stat-card yellow"><div class="s-num" id="avg-att">0%</div><div class="s-label">Avg Attendance</div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('dashboard',this)">📊 Dashboard</div>
+    <div class="tab" onclick="showTab('add',this)">➕ Add Student</div>
+    <div class="tab" onclick="showTab('students',this)">👨‍🎓 Students</div>
+    <div class="tab" onclick="showTab('attendance',this)">📅 Attendance</div>
   </div>
-  <div class="form-card">
-    <h2>🏆 Top Students</h2>
-    <div id="top-students"><div class="empty">No students yet.</div></div>
-  </div>
-</div>
 
-<!-- Add Student -->
-<div class="section" id="tab-add">
-  <div class="form-card">
-    <h2 id="form-title">➕ Add New Student</h2>
-    <div class="form-grid">
-      <div class="full"><label>Full Name</label><input id="f-name" placeholder="e.g. Santosh Chavhan"/></div>
-      <div><label>Roll No.</label><input id="f-roll" placeholder="e.g. 101"/></div>
-      <div><label>Class</label><select id="f-class">
-        <option>FY BSc CS</option><option>SY BSc CS</option><option>TY BSc CS</option>
-        <option>FY BCA</option><option>SY BCA</option><option>TY BCA</option>
-      </select></div>
-      <div><label>Marks (%)</label><input id="f-marks" type="number" placeholder="0-100" min="0" max="100"/></div>
-      <div><label>Contact</label><input id="f-contact" placeholder="Phone number"/></div>
+  <div class="section active" id="tab-dashboard">
+    <div class="stats">
+      <div class="stat-card"><div class="s-num" id="total-students">0</div><div class="s-label">Total Students</div></div>
+      <div class="stat-card green"><div class="s-num" id="pass-count">0</div><div class="s-label">Passed</div></div>
+      <div class="stat-card purple"><div class="s-num" id="avg-marks">0%</div><div class="s-label">Avg Marks</div></div>
+      <div class="stat-card yellow"><div class="s-num" id="avg-att">0%</div><div class="s-label">Avg Attendance</div></div>
     </div>
-    <button class="submit-btn" onclick="submitStudent()">Save Student</button>
+    <div class="card"><h2>🏆 Top Students</h2><div id="top-students"><div class="empty">No students yet.</div></div></div>
   </div>
-</div>
 
-<!-- Students List -->
-<div class="section" id="tab-students">
-  <div class="search-bar"><input id="search" placeholder="Search by name or roll no..." oninput="renderStudents()"/></div>
-  <div class="student-list" id="student-list"><div class="empty">No students added yet.</div></div>
-</div>
-
-<!-- Attendance -->
-<div class="section" id="tab-attendance">
-  <div class="form-card" style="margin-bottom:12px;">
-    <h2>📅 Mark Attendance — <span id="att-date"></span></h2>
-  </div>
-  <div id="att-list"><div class="empty">No students added yet.</div></div>
-</div>
-
-<script>
-let students = JSON.parse(localStorage.getItem('sms_students') || '[]');
-let editId = null;
-
-document.getElementById('att-date').textContent = new Date().toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'});
-
-function showTab(tab) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  event.target.classList.add('active');
-  if (tab === 'dashboard') renderDashboard();
-  if (tab === 'students') renderStudents();
-  if (tab === 'attendance') renderAttendance();
-}
-
-function getGrade(marks) {
-  if (marks >= 75) return { label: 'Pass', cls: 'pass' };
-  if (marks >= 50) return { label: 'Avg', cls: 'avg' };
-  return { label: 'Fail', cls: 'fail' };
-}
-
-function submitStudent() {
-  const name = document.getElementById('f-name').value.trim();
-  const roll = document.getElementById('f-roll').value.trim();
-  const cls = document.getElementById('f-class').value;
-  const marks = parseFloat(document.getElementById('f-marks').value);
-  const contact = document.getElementById('f-contact').value.trim();
-  if (!name || !roll || isNaN(marks)) { alert('Please fill name, roll no, and marks.'); return; }
-
-  if (editId) {
-    students = students.map(s => s.id === editId ? {...s, name, roll, cls, marks, contact} : s);
-    editId = null;
-    document.getElementById('form-title').textContent = '➕ Add New Student';
-  } else {
-    students.push({ id: Date.now(), name, roll, cls, marks, contact, attendance: { present: 0, total: 0 } });
-  }
-  save(); clearForm();
-  alert(editId ? 'Student updated!' : 'Student added!');
-}
-
-function clearForm() {
-  ['f-name','f-roll','f-marks','f-contact'].forEach(id => document.getElementById(id).value = '');
-}
-
-function deleteStudent(id) {
-  if (!confirm('Delete this student?')) return;
-  students = students.filter(s => s.id !== id);
-  save(); renderStudents(); renderDashboard();
-}
-
-function editStudent(id) {
-  const s = students.find(st => st.id === id);
-  if (!s) return;
-  editId = id;
-  document.getElementById('f-name').value = s.name;
-  document.getElementById('f-roll').value = s.roll;
-  document.getElementById('f-class').value = s.cls;
-  document.getElementById('f-marks').value = s.marks;
-  document.getElementById('f-contact').value = s.contact || '';
-  document.getElementById('form-title').textContent = '✏️ Edit Student';
-  showTab('add'); document.querySelectorAll('.tab')[1].classList.add('active');
-}
-
-function markAttendance(id, type) {
-  students = students.map(s => {
-    if (s.id === id) {
-      const att = s.attendance || { present: 0, total: 0 };
-      att.total += 1;
-      if (type === 'present') att.present += 1;
-      return { ...s, attendance: att };
-    }
-    return s;
-  });
-  save(); renderAttendance();
-}
-
-function save() { localStorage.setItem('sms_students', JSON.stringify(students)); }
-
-function renderDashboard() {
-  document.getElementById('total-students').textContent = students.length;
-  document.getElementById('pass-count').textContent = students.filter(s => s.marks >= 50).length;
-  const avgM = students.length ? (students.reduce((a,s)=>a+s.marks,0)/students.length).toFixed(1) : 0;
-  document.getElementById('avg-marks').textContent = avgM + '%';
-  const atts = students.filter(s => s.attendance && s.attendance.total > 0);
-  const avgA = atts.length ? (atts.reduce((a,s)=>a+(s.attendance.present/s.attendance.total*100),0)/atts.length).toFixed(0) : 0;
-  document.getElementById('avg-att').textContent = avgA + '%';
-
-  const top = [...students].sort((a,b)=>b.marks-a.marks).slice(0,3);
-  const el = document.getElementById('top-students');
-  if (top.length === 0) { el.innerHTML = '<div class="empty">No students yet.</div>'; return; }
-  el.innerHTML = top.map((s,i) => `
-    <div class="student-card">
-      <div class="avatar">${['🥇','🥈','🥉'][i]}</div>
-      <div class="s-info"><div class="s-name">${s.name}</div><div class="s-sub">${s.cls} · Roll ${s.roll}</div></div>
-      <div class="s-right"><span class="badge ${getGrade(s.marks).cls}">${s.marks}%</span></div>
-    </div>`).join('');
-}
-
-function renderStudents() {
-  const q = document.getElementById('search').value.toLowerCase();
-  const filtered = students.filter(s => s.name.toLowerCase().includes(q) || s.roll.includes(q));
-  const el = document.getElementById('student-list');
-  if (filtered.length === 0) { el.innerHTML = '<div class="empty">No students found.</div>'; return; }
-  el.innerHTML = filtered.map(s => {
-    const g = getGrade(s.marks);
-    const initials = s.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-    return `
-    <div class="student-card">
-      <div class="avatar">${initials}</div>
-      <div class="s-info">
-        <div class="s-name">${s.name}</div>
-        <div class="s-sub">${s.cls} · Roll ${s.roll}${s.contact ? ' · ' + s.contact : ''}</div>
-      </div>
-      <div class="s-right">
-        <span class="badge ${g.cls}">${g.label}</span>
-        <div class="grade-num">${s.marks}%</div>
-        <div class="action-btns">
-          <button class="act-btn edit" onclick="editStudent(${s.id})">Edit</button>
-          <button class="act-btn del" onclick="deleteStudent(${s.id})">Del</button>
+  <div class="section" id="tab-add">
+    <div class="card">
+      <h2 id="form-title">➕ Add New Student</h2>
+      <div class="form-grid">
+        <div class="full"><label>Full Name</label><input id="f-name" placeholder="e.g. Santosh Chavhan"/></div>
+        <div><label>Roll No.</label><input id="f-roll" placeholder="e.g. 101"/></div>
+        <div><label>Class</label>
+          <select id="f-class">
+            <option>FY BSc CS</option><option>SY BSc CS</option><option>TY BSc CS</option>
+            <option>FY BCA</option><option>SY BCA</option><option>TY BCA</option>
+          </select>
         </div>
+        <div><label>Marks (%)</label><input id="f-marks" type="number" placeholder="0-100" min="0" max="100"/></div>
+        <div><label>Contact</label><input id="f-contact" placeholder="Phone number"/></div>
       </div>
-    </div>`;
-  }).join('');
-}
+      <button class="submit-btn" onclick="submitStudent()">Save Student</button>
+    </div>
+  </div>
 
-function renderAttendance() {
-  const el = document.getElementById('att-list');
-  if (students.length === 0) { el.innerHTML = '<div class="empty">No students added yet.</div>'; return; }
-  el.innerHTML = students.map(s => {
-    const att = s.attendance || { present: 0, total: 0 };
-    const pct = att.total > 0 ? Math.round(att.present / att.total * 100) : 0;
-    const color = pct >= 75 ? '#059669' : pct >= 50 ? '#d97706' : '#dc2626';
-    return `
-    <div class="att-card">
-      <div class="att-row">
-        <span class="att-name">${s.name} <span style="font-size:0.75rem;color:var(--muted)">(Roll ${s.roll})</span></span>
-        <span class="att-pct" style="color:${color}">${pct}%</span>
-      </div>
-      <div class="att-bar-wrap"><div class="att-bar-fill" style="width:${pct}%;background:${color}"></div></div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:5px">${att.present}/${att.total} days present</div>
-      <div class="att-btns">
-        <button class="att-btn present" onclick="markAttendance(${s.id},'present')">✅ Present</button>
-        <button class="att-btn absent" onclick="markAttendance(${s.id},'absent')">❌ Absent</button>
-      </div>
-    </div>`;
-  }).join('');
-}
+  <div class="section" id="tab-students">
+    <div class="search-bar"><input id="search" placeholder="Search by name or roll no..." oninput="renderStudents()"/></div>
+    <div class="student-list" id="student-list"><div class="empty">No students added yet.</div></div>
+  </div>
 
-renderDashboard();
-</script>
+  <div class="section" id="tab-attendance">
+    <div class="card" style="margin-bottom:12px"><h2>📅 Mark Attendance — <span id="att-date"></span></h2></div>
+    <div id="att-list"><div class="empty">No students added yet.</div></div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
